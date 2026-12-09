@@ -81,7 +81,7 @@ The script records API-reported latency, client HTTP wall time, token usage, and
 
 ## Golden-set evaluation
 
-The checked-in golden set contains **36 cases** (the current file has 36, rather than 35), labeled `exact_code`, `symptom`, or `mixed`. All cases were evaluated at cutoff 5 on 2026-12-09 with the repository's `scripts/run_eval.py`. Recall@5 is the fraction of labeled relevant runbook documents found in the top five; MRR is the mean reciprocal rank of the first relevant result.
+The checked-in golden set contains **36 cases**, labeled `exact_code`, `symptom`, or `mixed`. All cases were evaluated at cutoff 5 on 2026-12-09 with the repository's `scripts/run_eval.py`. Recall@5 is the fraction of labeled relevant runbook documents found in the top five; MRR is the mean reciprocal rank of the first relevant result.
 
 | Retriever | Recall@5 | MRR |
 |---|---:|---:|
