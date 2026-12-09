@@ -1,0 +1,36 @@
+{
+  "evaluated_at_utc": "2026-12-09T08:14:21.175863+00:00",
+  "golden_case_count": 36,
+  "cutoff": 5,
+  "chat_model": "gemini-3.5-flash-lite",
+  "embedding_model": "gemini-embedding-001",
+  "metrics": {
+    "bm25": {
+      "recall_at_5": 1.0,
+      "mrr": 0.9861111111111112,
+      "cases": 36
+    },
+    "dense": {
+      "recall_at_5": 1.0,
+      "mrr": 0.9861111111111112,
+      "cases": 36
+    },
+    "hybrid": {
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "cases": 36
+    },
+    "hybrid_wins": [
+      {
+        "id": "symptom-interface-down",
+        "query": "Host has no connectivity and the network interface appears down",
+        "reciprocal_rank": {
+          "bm25": 0.5,
+          "dense": 0.5,
+          "hybrid": 1.0
+        }
+      }
+    ]
+  },
+  "duration_seconds": 41.33
+}

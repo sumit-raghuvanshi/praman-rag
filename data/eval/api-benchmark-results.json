@@ -1,0 +1,111 @@
+{
+  "measured_at_utc": "2026-12-09T08:08:14.569720+00:00",
+  "api_url": "http://localhost:8000",
+  "mode": "hybrid",
+  "sample_count": 10,
+  "percentile_method": "nearest-rank (p50 uses median)",
+  "latency_ms": {
+    "api_p50": 1833.45,
+    "api_p95": 2605.73,
+    "http_wall_p50": 1841.62,
+    "http_wall_p95": 2674.03
+  },
+  "average_token_usage": {
+    "input_tokens": 864,
+    "output_tokens": 299.2
+  },
+  "requests": [
+    {
+      "id": "exact-rtnetlink",
+      "query": "RTNETLINK answers: File exists when adding a route",
+      "http_wall_ms": 2674.03,
+      "api_latency_ms": 2605.73,
+      "input_tokens": 905,
+      "output_tokens": 275,
+      "citations_verified": true
+    },
+    {
+      "id": "exact-dhcp-nak",
+      "query": "DHCP-NAK-04",
+      "http_wall_ms": 1835.67,
+      "api_latency_ms": 1831.9,
+      "input_tokens": 864,
+      "output_tokens": 305,
+      "citations_verified": true
+    },
+    {
+      "id": "exact-servfail",
+      "query": "DNS response SERVFAIL from resolver",
+      "http_wall_ms": 1871.99,
+      "api_latency_ms": 1868.48,
+      "input_tokens": 850,
+      "output_tokens": 418,
+      "citations_verified": true
+    },
+    {
+      "id": "symptom-interface-down",
+      "query": "Host has no connectivity and the network interface appears down",
+      "http_wall_ms": 1847.57,
+      "api_latency_ms": 1835.0,
+      "input_tokens": 831,
+      "output_tokens": 398,
+      "citations_verified": true
+    },
+    {
+      "id": "mixed-route-duplicate",
+      "query": "ip route add fails with RTNETLINK answers: File exists",
+      "http_wall_ms": 2197.62,
+      "api_latency_ms": 2193.86,
+      "input_tokens": 906,
+      "output_tokens": 420,
+      "citations_verified": false
+    },
+    {
+      "id": "mixed-servfail",
+      "query": "DNS lookups return SERVFAIL after a resolver change",
+      "http_wall_ms": 1906.61,
+      "api_latency_ms": 1903.1,
+      "input_tokens": 823,
+      "output_tokens": 283,
+      "citations_verified": true
+    },
+    {
+      "id": "symptom-no-lease",
+      "query": "DHCP client does not get an IP address or lease",
+      "http_wall_ms": 1445.34,
+      "api_latency_ms": 1430.83,
+      "input_tokens": 867,
+      "output_tokens": 256,
+      "citations_verified": true
+    },
+    {
+      "id": "symptom-default-gateway",
+      "query": "Linux default gateway is unreachable; what should I inspect first?",
+      "http_wall_ms": 1589.52,
+      "api_latency_ms": 1575.67,
+      "input_tokens": 817,
+      "output_tokens": 293,
+      "citations_verified": true
+    },
+    {
+      "id": "symptom-loopback",
+      "query": "Network daemon is only bound to 127.0.0.1",
+      "http_wall_ms": 1255.76,
+      "api_latency_ms": 1240.72,
+      "input_tokens": 880,
+      "output_tokens": 174,
+      "citations_verified": true
+    },
+    {
+      "id": "symptom-application-layer",
+      "query": "A TCP handshake works but the network application still fails",
+      "http_wall_ms": 1251.84,
+      "api_latency_ms": 1225.2,
+      "input_tokens": 897,
+      "output_tokens": 170,
+      "citations_verified": true
+    }
+  ],
+  "chat_model": "gemini-3.5-flash-lite",
+  "embedding_model": "gemini-embedding-001"
+}

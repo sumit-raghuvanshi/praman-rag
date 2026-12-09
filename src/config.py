@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr | None = None
-    chat_model: str = "gemini-2.5-flash"
+    chat_model: str = "gemini-3.5-flash-lite"
     embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = Field(default=768, ge=1)
     qdrant_url: str = "http://localhost:6333"

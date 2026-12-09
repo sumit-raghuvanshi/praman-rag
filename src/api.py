@@ -4,6 +4,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from google import genai
+from google.genai.errors import APIError
 from pydantic import BaseModel, Field
 from qdrant_client import QdrantClient
 
@@ -73,6 +74,11 @@ def query(request: QueryRequest, http_request: Request) -> dict:
             http_request.app.state.gemini_client,
             settings,
         )
+    except APIError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Generative AI provider request failed",
+        ) from exc
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return {

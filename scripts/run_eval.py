@@ -2,6 +2,7 @@ import argparse
 import json
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from google import genai
@@ -24,7 +25,9 @@ def evaluate(retriever: HybridRetriever, cases, cutoff: int = 5) -> dict:
         mode: {"recall": 0.0, "reciprocal_rank": 0.0, "cases": 0}
         for mode in MODES
     }
+    hybrid_wins = []
     for case in cases:
+        case_reciprocal_ranks = {}
         for mode in MODES:
             results = retriever.retrieve(case.query, mode=mode, limit=cutoff)
             relevant = set(case.relevant_docs)
@@ -35,9 +38,21 @@ def evaluate(retriever: HybridRetriever, cases, cutoff: int = 5) -> dict:
                 (1.0 / rank for rank, doc in enumerate(ranked_docs, start=1) if doc in relevant),
                 0.0,
             )
+            case_reciprocal_ranks[mode] = reciprocal_rank
             totals[mode]["reciprocal_rank"] += reciprocal_rank
             totals[mode]["cases"] += 1
-    return {
+        if (
+            case_reciprocal_ranks["hybrid"] > case_reciprocal_ranks["bm25"]
+            and case_reciprocal_ranks["hybrid"] > case_reciprocal_ranks["dense"]
+        ):
+            hybrid_wins.append(
+                {
+                    "id": case.id,
+                    "query": case.query,
+                    "reciprocal_rank": case_reciprocal_ranks,
+                }
+            )
+    metrics = {
         mode: {
             "recall_at_5": values["recall"] / values["cases"],
             "mrr": values["reciprocal_rank"] / values["cases"],
@@ -45,11 +60,14 @@ def evaluate(retriever: HybridRetriever, cases, cutoff: int = 5) -> dict:
         }
         for mode, values in totals.items()
     }
+    metrics["hybrid_wins"] = hybrid_wins
+    return metrics
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate runbook retrieval on the golden set.")
     parser.add_argument("--no-gate", action="store_true", help="Report metrics without regression gate.")
+    parser.add_argument("--output", type=Path, help="Optional path to save the JSON report.")
     args = parser.parse_args()
 
     settings = get_settings()
@@ -63,8 +81,21 @@ def main() -> int:
     retriever = HybridRetriever(google_client, qdrant, bm25, documents, settings)
     started = time.perf_counter()
     metrics = evaluate(retriever, cases)
-    print(json.dumps(metrics, indent=2))
-    print(f"Evaluation completed in {time.perf_counter() - started:.1f}s")
+    report = {
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "golden_case_count": len(cases),
+        "cutoff": 5,
+        "chat_model": settings.chat_model,
+        "embedding_model": settings.embedding_model,
+        "metrics": metrics,
+        "duration_seconds": round(time.perf_counter() - started, 2),
+    }
+    output = json.dumps(report, indent=2)
+    print(output)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(output + "\n", encoding="utf-8")
+        print(f"Report saved to {args.output}")
     google_client.close()
     qdrant.close()
 

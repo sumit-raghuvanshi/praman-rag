@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && adduser --system --ingroup app app
 
 COPY src ./src
+COPY scripts ./scripts
 COPY data/docs ./data/docs
 COPY data/eval ./data/eval
 

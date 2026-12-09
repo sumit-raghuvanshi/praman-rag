@@ -2,6 +2,9 @@ from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
+from scripts.run_api_benchmark import percentile_nearest_rank
+from scripts.run_eval import evaluate
+from src.build_golden_set import GoldenCase, load_golden_set
 from src.citations import GeneratedAnswer, GeneratedCitation, verify_citations
 from src.ingest import Chunk, chunk_markdown, tokenize
 from src.retrieve import HybridRetriever, RetrievedChunk
@@ -69,7 +72,37 @@ def test_quote_verification_rejects_non_verbatim_or_wrong_source():
 
 
 def test_golden_set_validates_required_count():
-    from src.build_golden_set import load_golden_set
-
     cases = load_golden_set()
     assert len(cases) >= 30
+
+
+def test_evaluation_reports_query_where_hybrid_beats_both_baselines():
+    class RetrieverStub:
+        def retrieve(self, query, mode, limit):
+            sources = {
+                "bm25": ["other.md", "relevant.md"],
+                "dense": ["other.md", "relevant.md"],
+                "hybrid": ["relevant.md", "other.md"],
+            }[mode]
+            return [
+                RetrievedChunk(source, source, source, "Section", 1.0, source)
+                for source in sources[:limit]
+            ]
+
+    case = GoldenCase(
+        id="hybrid-win",
+        query="sample symptom query",
+        kind="symptom",
+        relevant_docs=["relevant.md"],
+    )
+    result = evaluate(RetrieverStub(), [case])
+    assert result["hybrid_wins"][0]["id"] == "hybrid-win"
+    assert result["hybrid_wins"][0]["reciprocal_rank"] == {
+        "bm25": 0.5,
+        "dense": 0.5,
+        "hybrid": 1.0,
+    }
+
+
+def test_api_benchmark_uses_nearest_rank_p95():
+    assert percentile_nearest_rank([12.0, 3.0, 8.0, 4.0, 5.0], 0.95) == 12.0
